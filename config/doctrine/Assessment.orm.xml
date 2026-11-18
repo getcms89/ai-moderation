@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping">
+    <entity name="Cms89\AiModeration\Domain\Assessment" table="plugin_ai_comment_reviews">
+        <indexes>
+            <index name="ai_review_state_updated" columns="state,updated_at,comment_id"/>
+        </indexes>
+        <id name="commentId" type="string" length="32" column="comment_id"/>
+        <field name="version" type="integer" version="true"/>
+        <field name="generation" type="string" length="32"/>
+        <field name="commentVersion" type="integer" column="comment_version"/>
+        <field name="pluginVersion" type="integer" column="plugin_version"/>
+        <field name="provider" type="string" length="20"/>
+        <field name="model" type="string" length="120"/>
+        <field name="bodyHash" type="string" length="64" column="body_hash"/>
+        <field name="state" type="string" length="20"/>
+        <field name="reason" type="string" length="500"/>
+        <field name="categories" type="json"/>
+        <field name="createdAt" type="datetime_immutable" column="created_at"/>
+        <field name="updatedAt" type="datetime_immutable" column="updated_at"/>
+        <field name="checkedAt" type="datetime_immutable" column="checked_at" nullable="true"/>
+    </entity>
+</doctrine-mapping>

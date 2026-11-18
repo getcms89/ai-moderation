@@ -1,0 +1,110 @@
+# AI comment moderation
+
+A CMS89 plugin API 1 Symfony bundle for comment classification using
+OpenAI, Anthropic or Mistral through Symfony AI.
+
+## Configure
+
+Open Plugins, enable AI comment moderation, and open Settings. Choose a provider,
+model, API key, moderation rules and processing mode. The first settings card,
+**Flagged comments**, offers two explicit actions:
+
+- **Keep current status and flag for review** (default): published comments remain
+  visible, and pending comments remain hidden.
+- **Move to Pending for review**: flagged published comments become Pending and
+  are hidden until a moderator approves them. Pending comments stay Pending.
+
+Human moderation decisions are preserved. Changes apply to future checks; run a
+fresh check explicitly to reassess an existing comment with a changed policy.
+With background processing and immediate publication, content can be visible
+until its assessment finishes.
+
+Comments settings are independent of the plugin: require administrator approval
+(default) or publish immediately. AI reviews has Needs review, Failed checks and
+All checks views. Moderators can approve, move to Pending, mark spam or trash
+directly in the queue. These decisions also close the AI review while preserving
+its explanation. Keep published confirms a visible comment without hiding it.
+The plugin's own automatic hold keeps the flag open for a human decision.
+
+Provider details, Retry check and Mark reviewed are under Details. Mark reviewed
+closes only the AI review; it does not approve a Pending comment. All checks
+retains completed reviews and checks for spam, trashed or deleted comments.
+These unavailable comments do not appear in Needs review or its attention badges.
+
+The model receives site rules and comment text, never private account fields.
+Comment text is untrusted input, no tools are enabled, and structured responses
+are validated in PHP. Invalid, refused, truncated or failed checks do not become
+clear assessments. Provider requests have a 25-second maximum duration and the
+site is limited to 1,000 review attempts per hour.
+
+## Processing modes
+
+Choose **Run checks** in the plugin settings:
+
+- **In the background (worker)** is the default and preserves existing installations.
+  Comment submission returns promptly. A PHP worker processes the durable database
+  queue, with two automatic retries and a failed transport.
+- **During the request (no worker)** saves the comment first, then checks it before
+  sending the HTTP response. No worker or scheduled task is needed. Submission and
+  manual retry requests wait for the provider, up to 25 seconds per check. Provider
+  failures remain visible in AI reviews and can be retried manually; there are no
+  automatic retries in this mode.
+
+In request mode, an interrupted PHP request can leave an assessment queued or
+checking. Retry it in AI reviews. When changing modes, retry an existing assessment
+to schedule a fresh check with the new settings. Background jobs already stored in
+the queue are preserved; their outdated generation/settings prevent stale actions.
+Request processing requires an HTTP request; command-line callers should use
+background processing.
+
+For background mode, run a supervised PHP worker:
+
+~~~sh
+php bin/console messenger:consume ai_moderation --time-limit=3600 --memory-limit=128M
+~~~
+
+Apply migrations before enabling. In background mode, an assessment and its job
+are written in the same comment transaction. Request mode runs only after the
+comment transaction has committed, on the main kernel.response event after the
+session is saved. Provider calls never run inside database transactions. Locks,
+attempt generations and persisted versions prevent duplicate checks and late
+results from overriding human actions or newer settings. A failed check never
+changes the configured publication policy or becomes an approval.
+
+## Credential storage
+
+API keys use Symfony SodiumVault in the host's private
+var/plugin-secrets/<environment>/ai-moderation directory. Back up that directory
+separately from the database. Its directory/private-key modes are 0700/0600.
+Keys are masked, omitted from plugin settings and never returned to the browser.
+Credential POSTs disable profiler recording; provider calls use a private,
+untraced HTTP client. OpenAI requests set store=false; this does not alter the
+provider's separate retention policies.
+
+Disabling stops new automatic checks and invalidates in-flight actions while
+preserving keys, settings, comments and assessments. Re-enable and explicitly
+retry old skipped/failed checks as needed. No historical bulk scan runs silently.
+
+## Integration
+
+The bundle implements PluginBundle/PluginProvider and listens to public
+CommentSubmitted events. Event listeners schedule work without making provider
+calls. Checks run after commit in either mode. CommentModeration supplies safe
+snapshots and version-checked hold actions. CommentReviewActions exposes native
+human moderation
+without importing Blog entities or services into the plugin. Review decisions
+check both assessment and comment versions in one transaction, and stay in the
+current queue after submission. Public author/post context is loaded in batches;
+private account fields are excluded. CommentReviewProvider contributes data-only
+review summaries; Blog never imports plugin classes. All provider libraries and
+storage belong to this package. The plugin's assessment migration remains installed
+while disabled.
+
+Tests use Symfony HTTP mocks, HTTP requests and isolated SQLite databases. A real
+provider/key is not required to verify lifecycle, queue rollback, classification
+contracts, credential masking or concurrency behavior.
+
+The ReviewQueue service supplies both actionable list views and attention counts,
+using CommentReviewAvailability rather than joining another module's private
+tables. Candidate IDs are streamed and checked in batches of 500; no complete
+comment documents or account details are loaded just to count them.

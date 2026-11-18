@@ -1,0 +1,35 @@
+{
+    "name": "cms89/ai-moderation",
+    "description": "Optional background AI comment moderation for CMS89.",
+    "version": "1.0.0",
+    "type": "symfony-bundle",
+    "license": "proprietary",
+    "require": {
+        "cms89/plugin-api": "^1.0",
+        "doctrine/doctrine-bundle": "^3.3",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "doctrine/orm": "^3.7",
+        "ext-sodium": "*",
+        "php": ">=8.4",
+        "symfony/ai-anthropic-platform": "^0.15.0",
+        "symfony/ai-mistral-platform": "^0.15.0",
+        "symfony/ai-open-ai-platform": "^0.15.0",
+        "symfony/ai-platform": "^0.15.0",
+        "symfony/doctrine-messenger": "^8.1",
+        "symfony/form": "^8.1",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/http-client": "^8.1",
+        "symfony/lock": "^8.1",
+        "symfony/messenger": "^8.1",
+        "symfony/rate-limiter": "^8.1",
+        "symfony/security-csrf": "^8.1",
+        "symfony/twig-bundle": "^8.1",
+        "symfony/validator": "^8.1",
+        "symfony/filesystem": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cms89\\AiModeration\\": "src/"
+        }
+    }
+}

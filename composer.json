@@ -1,11 +1,11 @@
 {
     "name": "cms89/ai-moderation",
     "description": "Optional background AI comment moderation for CMS89.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "type": "symfony-bundle",
     "license": "proprietary",
     "require": {
-        "cms89/plugin-api": "^1.4",
+        "cms89/plugin-api": "^1.6",
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.7",

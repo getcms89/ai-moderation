@@ -9,6 +9,7 @@ use App\Plugins\Contracts\AiUsageDefinition;
 use App\Plugins\Contracts\AiUsageProvider;
 use App\Plugins\Contracts\PluginDefinition;
 use App\Plugins\Contracts\PluginProvider;
+use App\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('cms89.plugin')]
@@ -18,7 +19,7 @@ final class AiModerationPlugin implements PluginProvider, AiUsageProvider
     public function definition(): PluginDefinition
     {
         return new PluginDefinition(
-            id: 'ai-moderation', name: 'AI comment moderation', version: '1.0.0',
+            id: 'ai-moderation', name: 'AI comment moderation', version: '1.1.0',
             description: 'Review comments with OpenAI, Anthropic or Mistral and flag concerns for administrators.',
             settingsRoute: 'admin_ai_moderation',
         );
@@ -39,7 +40,7 @@ final class AiModerationPlugin implements PluginProvider, AiUsageProvider
             'automaticCommentsReady' => null, 'sharedRevision' => 0,
         ];
         if (array_diff(array_keys($settings), array_keys($defaults))) {
-            throw new \DomainException('Choose valid AI moderation settings.');
+            throw new UserFacingError('Choose valid AI moderation settings.');
         }
         $values = array_replace($defaults, $settings);
         if (!is_string($values['provider']) || !in_array($values['provider'], ['openai', 'anthropic', 'mistral'], true)
@@ -54,7 +55,7 @@ final class AiModerationPlugin implements PluginProvider, AiUsageProvider
             || array_any($values['supersededKeys'], static fn (mixed $provider): bool => !in_array($provider, AiProviderSettingsType::PROVIDERS, true))
             || !is_string($values['rules']) || '' === trim($values['rules']) || mb_strlen($values['rules']) > 3000
             || preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/u', $values['rules'])) {
-            throw new \DomainException('Choose a provider, model, moderation rules, processing mode and action.');
+            throw new UserFacingError('Choose a provider, model, moderation rules, processing mode and action.');
         }
         $values['rules'] = trim($values['rules']);
 

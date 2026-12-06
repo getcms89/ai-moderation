@@ -6,6 +6,7 @@ namespace Cms89\AiModeration\UI\Http;
 
 use App\Blog\Contracts\CommentModeration;
 use App\Plugins\Contracts\PluginManager;
+use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\AssessmentPage;
 use Cms89\AiModeration\Application\ReviewComments;
 use Cms89\AiModeration\Application\ReviewQueue;
@@ -102,7 +103,7 @@ final class ReviewsController extends AbstractController
             }
         } catch (AssessmentConflict $error) {
             return $this->render('@Cms89AiModeration/conflict.html.twig', ['message' => $error->getMessage()], new Response(status: Response::HTTP_CONFLICT, headers: ['Cache-Control' => 'no-store']));
-        } catch (\DomainException $error) {
+        } catch (UserFacingError $error) {
             $this->addFlash('error', $error->getMessage());
         }
         $filter = $data['filter'] ?: 'flagged';

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Domain;
 
-final class AssessmentConflict extends \DomainException
+use App\Shared\Error\UserFacingError;
+
+final class AssessmentConflict extends UserFacingError
 {
     public function __construct()
     {

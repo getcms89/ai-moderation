@@ -8,6 +8,7 @@ use App\Plugins\Contracts\PluginConflict;
 use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
 use App\Plugins\Contracts\SharedAiSettings;
+use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\CommentClassifier;
 use Cms89\AiModeration\Application\SaveModerationSettings;
 use Cms89\AiModeration\UI\Form\ConnectionTestType;
@@ -50,7 +51,7 @@ final class SettingsController extends AbstractController
             } catch (PluginConflict $error) {
                 $form->addError(new FormError($error->getMessage()));
                 $status = Response::HTTP_CONFLICT;
-            } catch (\DomainException $error) {
+            } catch (UserFacingError $error) {
                 $form->addError(new FormError($error->getMessage()));
             }
         }

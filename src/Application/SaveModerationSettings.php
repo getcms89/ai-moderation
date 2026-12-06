@@ -9,6 +9,7 @@ use App\Plugins\Contracts\PluginConflict;
 use App\Plugins\Contracts\PluginManager;
 use App\Plugins\Contracts\PluginView;
 use App\Plugins\Contracts\SharedAiSettings;
+use App\Shared\Error\UserFacingError;
 use Symfony\Component\Lock\LockFactory;
 
 final readonly class SaveModerationSettings
@@ -41,12 +42,12 @@ final readonly class SaveModerationSettings
     {
         $key = trim($key);
         if (!in_array($provider, AiProviderSettingsType::PROVIDERS, true) || $remove === ('' !== $key)) {
-            throw new \DomainException('Enter a new API key or choose to remove the saved key.');
+            throw new UserFacingError('Enter a new API key or choose to remove the saved key.');
         }
 
         $lock = $this->locks->createLock(SharedAi::SETTINGS_LOCK);
         if (!$lock->acquire()) {
-            throw new \DomainException('Another settings change is in progress. Please try again.');
+            throw new UserFacingError('Another settings change is in progress. Please try again.');
         }
         try {
             $current = $this->current($version);
@@ -60,7 +61,7 @@ final readonly class SaveModerationSettings
                     throw new \RuntimeException('The saved shared API key could not be decrypted.');
                 }
             } catch (\Throwable) {
-                throw new \DomainException('The saved API key could not be read. Check the server secret storage before changing this key.');
+                throw new UserFacingError('The saved API key could not be read. Check the server secret storage before changing this key.');
             }
 
             try {
@@ -76,13 +77,13 @@ final readonly class SaveModerationSettings
                 try {
                     null === $previous ? $this->credentials->remove($provider) : $this->credentials->set($provider, $previous);
                 } catch (\Throwable) {
-                    throw new \DomainException('The settings could not be saved and the API key could not be restored. Check the server secret storage and save the key again.');
+                    throw new UserFacingError('The settings could not be saved and the API key could not be restored. Check the server secret storage and save the key again.');
                 }
                 if ($error instanceof PluginConflict) {
                     throw $error;
                 }
 
-                throw new \DomainException('The settings could not be saved. Check the server secret storage and try again.');
+                throw new UserFacingError('The settings could not be saved. Check the server secret storage and try again.');
             }
         } finally {
             $lock->release();
@@ -93,7 +94,7 @@ final readonly class SaveModerationSettings
     {
         $lock = $this->locks->createLock(SharedAi::SETTINGS_LOCK);
         if (!$lock->acquire()) {
-            throw new \DomainException('Another settings change is in progress. Please try again.');
+            throw new UserFacingError('Another settings change is in progress. Please try again.');
         }
         try {
             $current = $this->current($version);

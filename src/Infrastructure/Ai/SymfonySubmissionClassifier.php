@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms89\AiModeration\Infrastructure\Ai;
 
 use App\Plugins\Contracts\AiModerationSubmission;
+use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\AssessmentResult;
 use Cms89\AiModeration\Application\SubmissionClassifier;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -20,7 +21,7 @@ final readonly class SymfonySubmissionClassifier implements SubmissionClassifier
     {
         if (!in_array($provider, ['openai', 'anthropic', 'mistral'], true)
             || !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{0,119}$/D', $model)) {
-            throw new \DomainException('Choose valid moderation settings.');
+            throw new UserFacingError('Choose valid moderation settings.');
         }
         $language = 'fr' === $submission->language ? 'French' : 'English';
         $instructions = 'Provide a moderation opinion on a proposed '.$submission->kind.'. '

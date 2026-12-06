@@ -9,6 +9,7 @@ use App\Plugins\Contracts\AiProviderSettingsType;
 use App\Plugins\Contracts\PluginConflict;
 use App\Plugins\Contracts\SharedAiConfiguration;
 use App\Plugins\Contracts\SharedAiSettings;
+use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\SaveModerationSettings;
 use Cms89\AiModeration\UI\Form\ConnectionTestType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -93,7 +94,7 @@ final class ProviderKeysController extends AbstractController
                 } catch (PluginConflict) {
                     $status = Response::HTTP_CONFLICT;
                     $form->addError(new FormError($this->translations->trans('Settings changed. Reload this page and try again.', domain: 'ai_plugin_moderation')));
-                } catch (\DomainException $error) {
+                } catch (UserFacingError $error) {
                     $form->addError(new FormError($this->translations->trans($error->getMessage(), domain: 'ai_plugin_moderation')));
                 }
             }

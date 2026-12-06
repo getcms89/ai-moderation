@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Infrastructure\Security;
 
+use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\ProviderCredentials;
 use Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -40,7 +41,7 @@ final readonly class VaultProviderCredentials implements ProviderCredentials
         $name = $this->name($provider);
         $key = trim($key);
         if (!preg_match('/^[\x21-\x7e]{8,4096}$/D', $key)) {
-            throw new \DomainException('Enter a valid API key without spaces or line breaks.');
+            throw new UserFacingError('Enter a valid API key without spaces or line breaks.');
         }
         $lock = $this->locks->createLock('ai-moderation.credentials', 30);
         $lock->acquire(true);
@@ -90,7 +91,7 @@ final readonly class VaultProviderCredentials implements ProviderCredentials
     private function name(string $provider): string
     {
         if (!in_array($provider, ['openai', 'anthropic', 'mistral'], true)) {
-            throw new \DomainException('Choose OpenAI, Anthropic or Mistral.');
+            throw new UserFacingError('Choose OpenAI, Anthropic or Mistral.');
         }
 
         return 'AI_MODERATION_'.strtoupper($provider).'_KEY';

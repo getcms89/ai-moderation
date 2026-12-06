@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Infrastructure\Http;
 
+use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\CheckComment;
 use Cms89\AiModeration\Application\CheckCommentDelivery;
 use Cms89\AiModeration\Application\CheckCommentHandler;
@@ -37,7 +38,7 @@ final readonly class DeliverCommentChecks implements CheckCommentDelivery
 
             return;
         }
-        $request = $this->requests->getMainRequest() ?? throw new \DomainException('Request-based AI checks need an HTTP request. Use background processing for command-line submissions.');
+        $request = $this->requests->getMainRequest() ?? throw new UserFacingError('Request-based AI checks need an HTTP request. Use background processing for command-line submissions.');
         $checks = $request->attributes->get(self::REQUEST_CHECKS, []);
         $checks[$message->commentId] = $message;
         $request->attributes->set(self::REQUEST_CHECKS, $checks);

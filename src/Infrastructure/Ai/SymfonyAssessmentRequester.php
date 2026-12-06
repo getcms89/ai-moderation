@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Infrastructure\Ai;
 
+use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\AssessmentResult;
 use Symfony\AI\Platform\Bridge\Anthropic\Factory as Anthropic;
 use Symfony\AI\Platform\Bridge\Mistral\Factory as Mistral;
@@ -43,7 +44,7 @@ final readonly class SymfonyAssessmentRequester
             'openai' => OpenAi::createPlatform($apiKey, $httpClient, eventDispatcher: $events),
             'anthropic' => Anthropic::createPlatform($apiKey, $httpClient, eventDispatcher: $events, cacheRetention: 'none'),
             'mistral' => Mistral::createPlatform($apiKey, $httpClient, eventDispatcher: $events),
-            default => throw new \DomainException('Choose a supported moderation provider.'),
+            default => throw new UserFacingError('Choose a supported moderation provider.'),
         };
         $messages = new MessageBag(
             Message::forSystem($instructions),

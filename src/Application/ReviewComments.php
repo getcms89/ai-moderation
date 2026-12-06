@@ -12,6 +12,7 @@ use App\Blog\Contracts\Event\CommentSubmitted;
 use App\Plugins\Contracts\PluginManager;
 use App\Plugins\Contracts\SharedAiSettings;
 use App\Plugins\Contracts\SharedAiSettingsChanged;
+use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Domain\Assessment;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\Domain\AssessmentRepository;
@@ -70,18 +71,18 @@ final readonly class ReviewComments
     {
         $plugin = $this->plugins->get('ai-moderation');
         if (!$plugin->enabled) {
-            throw new \DomainException('Enable AI comment moderation before requesting a check.');
+            throw new UserFacingError('Enable AI comment moderation before requesting a check.');
         }
         $comment = $this->comments->get($id);
         if (null === $comment || in_array($comment->status, ['spam', 'trash'], true)) {
-            throw new \DomainException('Choose an existing pending or published comment.');
+            throw new UserFacingError('Choose an existing pending or published comment.');
         }
         $configuration = $this->ai->configuration();
         if (!$configuration->enabled) {
             if (!$manual) {
                 return;
             }
-            throw new \DomainException('Turn on shared AI before requesting a check.');
+            throw new UserFacingError('Turn on shared AI before requesting a check.');
         }
         if (!$manual && !$configuration->automaticCommentsReady) {
             return;
@@ -123,7 +124,7 @@ final readonly class ReviewComments
     public function decide(string $id, int $reviewVersion, int $commentVersion, string $action): void
     {
         $this->assessments->transactional(function () use ($id, $reviewVersion, $commentVersion, $action): void {
-            $assessment = $this->assessments->find($id) ?? throw new \DomainException('This comment has no AI assessment.');
+            $assessment = $this->assessments->find($id) ?? throw new UserFacingError('This comment has no AI assessment.');
             if ($assessment->getVersion() !== $reviewVersion || !$this->moderation->moderate($id, $commentVersion, $action)) {
                 throw new AssessmentConflict();
             }
@@ -140,7 +141,7 @@ final readonly class ReviewComments
     public function dismiss(string $id, ?int $expectedVersion = null): void
     {
         $this->assessments->transactional(function () use ($id, $expectedVersion): void {
-            $assessment = $this->assessments->find($id) ?? throw new \DomainException('This comment has no AI assessment.');
+            $assessment = $this->assessments->find($id) ?? throw new UserFacingError('This comment has no AI assessment.');
             if (null !== $expectedVersion && $expectedVersion !== $assessment->getVersion()) {
                 throw new AssessmentConflict();
             }
@@ -157,7 +158,7 @@ final readonly class ReviewComments
     public function list(string $filter = 'flagged', int $page = 1, int $perPage = 20): AssessmentPage
     {
         if (!in_array($filter, ['all', ...Assessment::STATES], true) || $page < 1 || $page > 100000 || $perPage < 1 || $perPage > 100) {
-            throw new \DomainException('Choose a valid review filter and page.');
+            throw new UserFacingError('Choose a valid review filter and page.');
         }
         $state = 'all' === $filter ? null : $filter;
 

@@ -8,6 +8,9 @@ use App\Blog\Contracts\CommentModeration;
 use App\Blog\Contracts\CommentSnapshot;
 use App\Plugins\Contracts\PluginManager;
 use App\Plugins\Contracts\PluginView;
+use App\Plugins\Contracts\SharedAiConfiguration;
+use App\Plugins\Contracts\SharedAiSettings;
+use App\Plugins\Contracts\SharedAiSettingsChanged;
 use Cms89\AiModeration\Domain\Assessment;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\Domain\AssessmentRepository;
@@ -23,7 +26,7 @@ final readonly class CheckCommentHandler
         private AssessmentRepository $assessments,
         private CommentModeration $comments,
         private PluginManager $plugins,
-        private ProviderCredentials $credentials,
+        private SharedAiSettings $ai,
         private CommentClassifier $classifier,
         private LockFactory $locks,
         #[Target('cms89_ai_checks.limiter')] private RateLimiterFactoryInterface $limiter,
@@ -43,13 +46,16 @@ final readonly class CheckCommentHandler
             }
             $plugin = $this->plugins->get('ai-moderation');
             $comment = $this->comments->get($message->commentId);
-            if (!$this->current($assessment, $plugin, $comment)) {
+            $configuration = $this->ai->configuration();
+            if (!$this->current($assessment, $plugin, $comment, $configuration, $message->manual)) {
                 $this->skip($assessment);
 
                 return;
             }
             try {
-                $key = $this->credentials->get($assessment->getProvider());
+                $key = $this->ai->key($assessment->getProvider(), $configuration);
+            } catch (SharedAiSettingsChanged $error) {
+                throw $error;
             } catch (\Throwable) {
                 $key = null;
             }
@@ -105,7 +111,7 @@ final readonly class CheckCommentHandler
                 }
                 $plugin = $this->plugins->get('ai-moderation');
                 $comment = $this->comments->get($message->commentId);
-                if (!$this->current($assessment, $plugin, $comment)) {
+                if (!$this->current($assessment, $plugin, $comment, $this->ai->configuration(), $message->manual)) {
                     $this->skip($assessment);
 
                     return;
@@ -129,9 +135,12 @@ final readonly class CheckCommentHandler
     }
 
     /** @phpstan-assert-if-true CommentSnapshot $comment */
-    private function current(Assessment $assessment, PluginView $plugin, ?CommentSnapshot $comment): bool
+    private function current(Assessment $assessment, PluginView $plugin, ?CommentSnapshot $comment, SharedAiConfiguration $configuration, bool $manual): bool
     {
-        return $plugin->enabled && $plugin->version === $assessment->getPluginVersion()
+        return $plugin->enabled && $configuration->enabled && ($manual || $configuration->automaticCommentsReady)
+            && $plugin->version === $assessment->getPluginVersion()
+            && $configuration->version === $plugin->version && $configuration->provider === $assessment->getProvider()
+            && $configuration->model === $assessment->getModel()
             && null !== $comment && $comment->version === $assessment->getCommentVersion()
             && !in_array($comment->status, ['spam', 'trash'], true)
             && hash_equals($assessment->getBodyHash(), hash('sha256', $comment->body));

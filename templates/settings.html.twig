@@ -1,11 +1,10 @@
 {% extends 'base.html.twig' %}
 {% block title %}AI comment moderation · CMS89{% endblock %}
 {% block body %}
-{% set provider_label = {openai: 'OpenAI', anthropic: 'Anthropic', mistral: 'Mistral'}[plugin.settings.provider] %}
 <div class="page-heading settings-heading"><div><p class="eyebrow">Extensions</p><h1>AI comment moderation</h1><p class="muted">Let your chosen AI provider flag comments for administrator review.</p></div><a class="button button-secondary" href="{{ path('admin_ai_moderation_reviews') }}">Review flagged comments</a></div>
-<nav class="settings-links" aria-label="Comment tools"><a class="text-link" href="{{ path('admin_comments') }}">Comments</a><a class="text-link" href="{{ path('admin_comment_settings') }}">Publication settings</a><a class="text-link" href="{{ path('admin_plugins') }}">Manage plugins</a></nav>
-{% if not plugin.enabled %}<div class="notice" role="status">Automatic checks are disabled. Your saved settings, keys and assessments are preserved. Enable this plugin from Plugins when you are ready.</div>{% endif %}
-{{ form_start(form) }}
+<nav class="settings-links" aria-label="Comment tools"><a class="text-link" href="{{ path('admin_ai_settings') }}">All AI settings</a><a class="text-link" href="{{ path('admin_comments') }}">Comments</a><a class="text-link" href="{{ path('admin_comment_settings') }}">Publication settings</a><a class="text-link" href="{{ path('admin_plugins', plugin_context.plugins|default({})|merge({_fragment: 'plugin-ai-moderation'})) }}">Back to Plugins</a></nav>
+{% if not plugin.enabled %}<div class="notice" role="status">{{ plugin.reason ?: 'Enable AI comment moderation in Plugins to run automatic checks.' }}</div>{% endif %}
+{{ form_start(form, {attr: {'data-admin-unsaved': form.vars.submitted ? 'true' : 'false'}}) }}
     {% if not form.vars.valid %}<div class="form-alert" role="alert">{{ form_errors(form) }}</div>{% endif %}
     <section class="card settings-panel" id="flagged-comments">
         <h2>Flagged comments</h2>
@@ -24,30 +23,16 @@
             {{ form_help(form.action) }}
         </fieldset>
         {{ form_row(form.rules) }}
-        <div class="form-actions settings-actions"><button class="button" type="submit">Save AI settings</button></div>
-    </section>
-    <section class="card settings-panel">
-        <h2>Provider and processing</h2>
-        <p class="microcopy">Checks send comment text and your moderation rules to the selected provider. Account email addresses and other private account details are excluded.</p>
-        <p class="badge {{ key_configured ? 'badge-published' : 'badge-draft' }}">{{ key_configured ? 'API key saved for ' ~ provider_label : 'No API key saved for ' ~ provider_label }}</p>
-        {{ form_row(form.provider) }}
-        {{ form_row(form.model) }}
         {{ form_row(form.processing) }}
-        {{ form_row(form.apiKey) }}
-        {{ form_row(form.removeKey) }}
+        <p class="microcopy">Checks send comment text and your moderation rules to the provider selected in AI settings.</p>
         {{ form_widget(form.version) }}
         <div class="form-actions settings-actions"><button class="button" type="submit">Save AI settings</button></div>
     </section>
 {{ form_end(form) }}
 <section class="card settings-panel">
-    <h2>Check the saved connection</h2>
-    <p class="muted">Send one short sample comment using the saved provider, model and API key. This makes a provider request and may incur usage charges.</p>
-    {{ form_start(test_form) }}<button class="button button-secondary" type="submit"{% if not key_configured %} disabled{% endif %}>Test saved connection</button>{{ form_end(test_form) }}
-</section>
-<section class="card settings-panel">
     <h2>How checks run</h2>
     {% if plugin.settings.processing == 'request' %}
-        <p><strong>During the request:</strong> comments are saved first, then checked before the response is sent. No worker or scheduled task is needed. Submission and retry requests wait for the provider, up to 25 seconds per check.</p>
+        <p><strong>During the request:</strong> comments are saved first, then checked before the response is sent. No worker or scheduled task is needed. Submission and retry requests wait up to 45 seconds for Mistral Large (<code>mistral-large-latest</code> or <code>mistral-large-4</code>) and up to 25 seconds for other models.</p>
         <p class="microcopy">A failed check keeps the saved comment and appears in AI reviews. Retry it manually from the review list. An interrupted request may leave a queued or checking assessment that you can retry there too.</p>
     {% else %}
         <p><strong>In the background:</strong> comments are saved immediately. A PHP worker processes checks from the database queue and automatically retries failed provider calls twice.</p>

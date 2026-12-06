@@ -1,0 +1,58 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% trans_default_domain 'ai_plugin_moderation' %}
+{% block title %}{{ 'Shared AI settings'|trans }} · CMS89{% endblock %}
+{% block body %}
+<article class="plugin-workspace">
+    <header class="page-heading settings-heading">
+        <div><h1>{{ 'Shared AI settings'|trans }}</h1><p class="muted">{{ 'All server-side AI features use these settings.'|trans }}</p></div>
+        <a class="button button-secondary" href="{{ path('admin_ai_settings') }}">{{ 'All AI settings'|trans }}</a>
+    </header>
+    <div class="plugin-workspace-grid">
+        <section class="panel" aria-labelledby="ai-shared-model-title">
+            <h2 id="ai-shared-model-title">{{ 'Provider and model'|trans }}</h2>
+            {% if not configuration.automaticCommentsReady and providers[configuration.provider].saved %}
+                <p class="muted">{{ 'Save the shared settings to confirm the provider and model for automatic comment checks.'|trans }}</p>
+            {% endif %}
+            {{ form_start(shared_form) }}
+                {{ form_errors(shared_form) }}
+                {{ form_row(shared_form.enabled) }}
+                {{ form_row(shared_form.provider) }}
+                {{ form_row(shared_form.model) }}
+                <a class="text-link js-only" href="{{ path('admin_ai_provider_keys', {provider: shared_form.provider.vars.value, refresh: 1}) }}" data-ai-model-refresh aria-controls="{{ shared_form.model.vars.id }}" hidden>{{ 'Refresh models'|trans }}</a>
+                <noscript>
+                    <ul>
+                        {% for id, provider in providers %}
+                            {% if provider.saved %}<li><a href="{{ path('admin_ai_provider_keys', {provider: id, refresh: 1}) }}">{{ 'Load models for %provider%'|trans({'%provider%': provider.name}) }}</a></li>{% endif %}
+                        {% endfor %}
+                    </ul>
+                </noscript>
+                {{ form_widget(shared_form.version) }}
+                <div class="form-actions"><button class="button" type="submit">{{ 'Save shared AI settings'|trans }}</button></div>
+            {{ form_end(shared_form) }}
+        </section>
+        <section class="panel" aria-labelledby="ai-provider-key-title">
+            <h2 id="ai-provider-key-title">{{ 'Shared server keys'|trans }}</h2>
+            <ul class="plugin-records">
+                {% for provider in providers %}
+                    <li><strong class="plugin-record-title">{{ provider.name }}</strong><span class="status-badge">{{ (provider.saved ? 'Key saved' : 'No key saved')|trans }}</span></li>
+                {% endfor %}
+            </ul>
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.provider) }}
+                {{ form_row(form.key) }}
+                {{ form_row(form.remove) }}
+                {{ form_widget(form.version) }}
+                <div class="form-actions"><button class="button button-secondary" type="submit">{{ 'Update shared key'|trans }}</button></div>
+            {{ form_end(form) }}
+        </section>
+        <section class="panel" aria-labelledby="ai-test-title">
+            <h2 id="ai-test-title">{{ 'Test the shared configuration'|trans }}</h2>
+            <p class="muted">{{ 'Send a sample to the saved provider and model. This request may incur usage charges.'|trans }}</p>
+            {{ form_start(test_form) }}
+                <button class="button button-secondary" type="submit"{% if not configuration.enabled or not providers[configuration.provider].saved %} disabled{% endif %}>{{ 'Test saved connection'|trans }}</button>
+            {{ form_end(test_form) }}
+        </section>
+    </div>
+</article>
+{% endblock %}

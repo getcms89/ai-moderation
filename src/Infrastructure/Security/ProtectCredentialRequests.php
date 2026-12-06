@@ -21,7 +21,8 @@ final readonly class ProtectCredentialRequests
     public function __invoke(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if ($request->isMethod('POST') && str_starts_with($request->getPathInfo(), '/admin/plugins/ai-moderation')) {
+        $path = rtrim(rawurldecode($request->getPathInfo()), '/');
+        if ($request->isMethod('POST') && ('/admin/ai/keys' === $path || str_starts_with($path, '/admin/plugins/ai-moderation'))) {
             $this->profiler?->disable();
         }
     }

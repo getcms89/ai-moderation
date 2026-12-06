@@ -10,6 +10,8 @@ use App\Blog\Contracts\Event\CommentModerated;
 use App\Blog\Contracts\Event\CommentReviewConfirmed;
 use App\Blog\Contracts\Event\CommentSubmitted;
 use App\Plugins\Contracts\PluginManager;
+use App\Plugins\Contracts\SharedAiSettings;
+use App\Plugins\Contracts\SharedAiSettingsChanged;
 use Cms89\AiModeration\Domain\Assessment;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\Domain\AssessmentRepository;
@@ -21,7 +23,7 @@ final readonly class ReviewComments
         private AssessmentRepository $assessments,
         private CommentModeration $comments,
         private PluginManager $plugins,
-        private ProviderCredentials $credentials,
+        private SharedAiSettings $ai,
         private CheckCommentDelivery $delivery,
         private CommentReviewActions $moderation,
     ) {
@@ -30,10 +32,10 @@ final readonly class ReviewComments
     #[AsEventListener]
     public function submitted(CommentSubmitted $event): void
     {
-        if ($this->plugins->isEnabled('ai-moderation')) {
+        if ($this->plugins->isEnabled('ai-moderation') && $this->ai->configuration()->enabled) {
             $existing = $this->assessments->find($event->commentId);
             if (null === $existing) {
-                $this->queue($event->commentId);
+                $this->queue($event->commentId, manual: false);
             }
         }
     }
@@ -64,7 +66,7 @@ final readonly class ReviewComments
         }
     }
 
-    public function queue(string $id, ?int $expectedVersion = null): void
+    public function queue(string $id, ?int $expectedVersion = null, bool $manual = true): void
     {
         $plugin = $this->plugins->get('ai-moderation');
         if (!$plugin->enabled) {
@@ -74,8 +76,17 @@ final readonly class ReviewComments
         if (null === $comment || in_array($comment->status, ['spam', 'trash'], true)) {
             throw new \DomainException('Choose an existing pending or published comment.');
         }
-        $settings = $plugin->settings;
-        $this->assessments->transactional(function () use ($comment, $plugin, $settings, $expectedVersion): void {
+        $configuration = $this->ai->configuration();
+        if (!$configuration->enabled) {
+            if (!$manual) {
+                return;
+            }
+            throw new \DomainException('Turn on shared AI before requesting a check.');
+        }
+        if (!$manual && !$configuration->automaticCommentsReady) {
+            return;
+        }
+        $this->assessments->transactional(function () use ($comment, $plugin, $configuration, $expectedVersion, $manual): void {
             $assessment = $this->assessments->find($comment->id);
             if (null !== $expectedVersion && $expectedVersion !== ($assessment?->getVersion() ?? 0)) {
                 throw new AssessmentConflict();
@@ -83,26 +94,29 @@ final readonly class ReviewComments
             if (null === $assessment) {
                 $assessment = new Assessment(
                     $comment->id, $comment->version, $plugin->version,
-                    $settings['provider'], $settings['model'], hash('sha256', $comment->body),
+                    $configuration->provider, $configuration->model, hash('sha256', $comment->body),
                 );
             } else {
                 $assessment->requeue(
-                    $comment->version, $plugin->version, $settings['provider'], $settings['model'], hash('sha256', $comment->body),
+                    $comment->version, $plugin->version, $configuration->provider, $configuration->model, hash('sha256', $comment->body),
                 );
             }
             try {
-                $key = $this->credentials->get($settings['provider']);
+                $keyAvailable = '' !== ($this->ai->key($configuration->provider, $configuration) ?? '');
+            } catch (SharedAiSettingsChanged) {
+                // A worker can retry after the credential update is fully committed.
+                $keyAvailable = true;
             } catch (\Throwable) {
-                $key = null;
+                $keyAvailable = false;
             }
-            if (null === $key || '' === $key) {
+            if (!$keyAvailable) {
                 $assessment->fail('Add an API key for the selected provider, then retry this check.');
                 $this->assessments->save($assessment);
 
                 return;
             }
             $this->assessments->save($assessment);
-            $this->delivery->send(new CheckComment($assessment->getCommentId(), $assessment->getGeneration()), $settings['processing']);
+            $this->delivery->send(new CheckComment($assessment->getCommentId(), $assessment->getGeneration(), $manual), $plugin->settings['processing']);
         });
     }
 

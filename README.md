@@ -5,9 +5,10 @@ OpenAI, Anthropic or Mistral through Symfony AI.
 
 ## Configure
 
-Open Plugins, enable AI comment moderation, and open Settings. Choose a provider,
-model, API key, moderation rules and processing mode. The first settings card,
-**Flagged comments**, offers two explicit actions:
+Open **Extensions → AI settings → Configure shared AI** to choose the provider and
+model, manage API keys, and enable AI across the site. Then enable **AI comment
+moderation** in **Plugins** and open its settings to set the rules and processing
+mode. **Flagged comments** offers two actions.
 
 - **Keep current status and flag for review** (default): published comments remain
   visible, and pending comments remain hidden.
@@ -34,8 +35,9 @@ These unavailable comments do not appear in Needs review or its attention badges
 The model receives site rules and comment text, never private account fields.
 Comment text is untrusted input, no tools are enabled, and structured responses
 are validated in PHP. Invalid, refused, truncated or failed checks do not become
-clear assessments. Provider requests have a 25-second maximum duration and the
-site is limited to 1,000 review attempts per hour.
+clear assessments. Provider requests can take up to 45 seconds with Mistral Large
+(`mistral-large-latest` or `mistral-large-4`) and up to 25 seconds with other
+models. The site is limited to 1,000 review attempts per hour.
 
 ## Processing modes
 
@@ -46,7 +48,7 @@ Choose **Run checks** in the plugin settings:
   queue, with two automatic retries and a failed transport.
 - **During the request (no worker)** saves the comment first, then checks it before
   sending the HTTP response. No worker or scheduled task is needed. Submission and
-  manual retry requests wait for the provider, up to 25 seconds per check. Provider
+  manual retry requests wait for the provider to respond or time out. Provider
   failures remain visible in AI reviews and can be retried manually; there are no
   automatic retries in this mode.
 
@@ -77,13 +79,18 @@ API keys use Symfony SodiumVault in the host's private
 var/plugin-secrets/<environment>/ai-moderation directory. Back up that directory
 separately from the database. Its directory/private-key modes are 0700/0600.
 Keys are masked, omitted from plugin settings and never returned to the browser.
+Upgrades can reuse an existing editorial-review key when no shared key for that
+provider is saved. Save the shared provider and model before automatic comment
+checks can use an inherited key. Replacing or removing a key in the shared
+settings retires that legacy key from use.
 Credential POSTs disable profiler recording; provider calls use a private,
 untraced HTTP client. OpenAI requests set store=false; this does not alter the
 provider's separate retention policies.
 
-Disabling stops new automatic checks and invalidates in-flight actions while
-preserving keys, settings, comments and assessments. Re-enable and explicitly
-retry old skipped/failed checks as needed. No historical bulk scan runs silently.
+Disabling AI comment moderation stops new automatic comment checks. Pausing shared
+AI stops all server-side AI checks and invalidates their in-flight results.
+Keys, settings, comments and assessments are preserved. Re-enable and explicitly
+retry skipped or failed checks as needed.
 
 ## Integration
 

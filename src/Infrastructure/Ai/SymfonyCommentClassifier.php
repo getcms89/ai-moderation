@@ -21,8 +21,13 @@ final readonly class SymfonyCommentClassifier implements CommentClassifier
         $this->requester = new SymfonyAssessmentRequester($httpClient);
     }
 
-    public function classify(string $provider, string $model, #[\SensitiveParameter] string $apiKey, string $rules, string $body): AssessmentResult
-    {
+    public function classify(
+        string $provider,
+        string $model,
+        #[\SensitiveParameter] string $apiKey,
+        string $rules,
+        string $body,
+    ): AssessmentResult {
         if (!in_array($provider, ['openai', 'anthropic', 'mistral'], true)
             || !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{0,119}$/D', $model)
             || '' === trim($rules) || mb_strlen($rules) > 3000

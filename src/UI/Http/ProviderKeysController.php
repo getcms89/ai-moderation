@@ -42,8 +42,11 @@ final class ProviderKeysController extends AbstractController
     }
 
     #[Route('/admin/ai/keys', name: 'admin_ai_provider_keys', methods: ['GET', 'POST'])]
-    public function keys(Request $request, #[MapQueryParameter] ?string $provider = null, #[MapQueryParameter] bool $refresh = false): Response
-    {
+    public function keys(
+        Request $request,
+        #[MapQueryParameter] ?string $provider = null,
+        #[MapQueryParameter] bool $refresh = false,
+    ): Response {
         $configuration = $this->ai->configuration();
         $refreshProvider = $refresh && $request->isMethod('GET') && in_array($provider, AiProviderSettingsType::PROVIDERS, true) ? $provider : null;
         $accounts = $this->accounts($request, $configuration, $refreshProvider);

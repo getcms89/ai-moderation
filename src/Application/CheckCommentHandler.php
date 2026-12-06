@@ -135,8 +135,13 @@ final readonly class CheckCommentHandler
     }
 
     /** @phpstan-assert-if-true CommentSnapshot $comment */
-    private function current(Assessment $assessment, PluginView $plugin, ?CommentSnapshot $comment, SharedAiConfiguration $configuration, bool $manual): bool
-    {
+    private function current(
+        Assessment $assessment,
+        PluginView $plugin,
+        ?CommentSnapshot $comment,
+        SharedAiConfiguration $configuration,
+        bool $manual,
+    ): bool {
         return $plugin->enabled && $configuration->enabled && ($manual || $configuration->automaticCommentsReady)
             && $plugin->version === $assessment->getPluginVersion()
             && $configuration->version === $plugin->version && $configuration->provider === $assessment->getProvider()

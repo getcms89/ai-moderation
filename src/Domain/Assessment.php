@@ -36,8 +36,13 @@ final class Assessment
         $this->generation = bin2hex(random_bytes(16));
     }
 
-    public function requeue(int $commentVersion, int $pluginVersion, string $provider, string $model, string $bodyHash): void
-    {
+    public function requeue(
+        int $commentVersion,
+        int $pluginVersion,
+        string $provider,
+        string $model,
+        string $bodyHash,
+    ): void {
         $validated = new self($this->commentId, $commentVersion, $pluginVersion, $provider, $model, $bodyHash);
         $this->commentVersion = $validated->commentVersion;
         $this->pluginVersion = $validated->pluginVersion;

@@ -24,8 +24,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class ReviewsController extends AbstractController
 {
     #[Route('/admin/plugins/ai-moderation/reviews', name: 'admin_ai_moderation_reviews', methods: ['GET'])]
-    public function index(ReviewComments $reviews, ReviewQueue $queue, CommentModeration $comments, PluginManager $plugins, #[MapQueryString] ReviewsQuery $query = new ReviewsQuery()): Response
-    {
+    public function index(
+        ReviewComments $reviews,
+        ReviewQueue $queue,
+        CommentModeration $comments,
+        PluginManager $plugins,
+        #[MapQueryString] ReviewsQuery $query = new ReviewsQuery(),
+    ): Response {
         if (null !== $query->id) {
             $assessment = $reviews->find($query->id) ?? throw $this->createNotFoundException();
             $page = new AssessmentPage([$assessment], 1, 1, 20);
@@ -65,8 +70,13 @@ final class ReviewsController extends AbstractController
     }
 
     #[Route('/admin/plugins/ai-moderation/reviews/{id}/{action}', name: 'admin_ai_moderation_review_action', methods: ['POST'], requirements: ['id' => '[a-f0-9]{32}', 'action' => 'retry|dismiss|approve|unapprove|spam|trash|restore'])]
-    public function action(string $id, string $action, Request $request, ReviewComments $reviews, ReviewQueue $queue): Response
-    {
+    public function action(
+        string $id,
+        string $action,
+        Request $request,
+        ReviewComments $reviews,
+        ReviewQueue $queue,
+    ): Response {
         $form = $this->actionForm($id, null, $action);
         $form->handleRequest($request);
         if (!$form->isSubmitted() || !$form->isValid()) {
@@ -117,8 +127,13 @@ final class ReviewsController extends AbstractController
         return $this->redirectToRoute('admin_ai_moderation_reviews', ['filter' => $filter, ...($page > 1 ? ['page' => $page] : [])], Response::HTTP_SEE_OTHER);
     }
 
-    private function actionForm(string $id, ?int $version, string $action, ?int $commentVersion = null, ?ReviewsQuery $query = null): FormInterface
-    {
+    private function actionForm(
+        string $id,
+        ?int $version,
+        string $action,
+        ?int $commentVersion = null,
+        ?ReviewsQuery $query = null,
+    ): FormInterface {
         $query ??= new ReviewsQuery();
 
         return $this->createForm(ReviewActionType::class, null === $version ? null : [

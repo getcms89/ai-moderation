@@ -27,8 +27,13 @@ final readonly class SymfonyAssessmentRequester
     ) {
     }
 
-    public function request(string $provider, string $model, #[\SensitiveParameter] string $apiKey, string $instructions, string $body): AssessmentResult
-    {
+    public function request(
+        string $provider,
+        string $model,
+        #[\SensitiveParameter] string $apiKey,
+        string $instructions,
+        string $body,
+    ): AssessmentResult {
         $httpClient = $this->httpClient;
         $options = ['response_format' => AssessmentResult::class, PlatformOptions::MAX_OUTPUT_TOKENS => 512];
         if ('mistral' === $provider && in_array($model, ['mistral-large-latest', 'mistral-large-4'], true)) {

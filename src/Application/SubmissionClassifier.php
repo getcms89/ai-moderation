@@ -8,5 +8,10 @@ use App\Plugins\Contracts\AiModerationSubmission;
 
 interface SubmissionClassifier
 {
-    public function classifySubmission(string $provider, string $model, #[\SensitiveParameter] string $key, AiModerationSubmission $submission): AssessmentResult;
+    public function classifySubmission(
+        string $provider,
+        string $model,
+        #[\SensitiveParameter] string $key,
+        AiModerationSubmission $submission,
+    ): AssessmentResult;
 }

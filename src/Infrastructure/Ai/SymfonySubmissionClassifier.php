@@ -17,8 +17,12 @@ final readonly class SymfonySubmissionClassifier implements SubmissionClassifier
     {
     }
 
-    public function classifySubmission(string $provider, string $model, #[\SensitiveParameter] string $key, AiModerationSubmission $submission): AssessmentResult
-    {
+    public function classifySubmission(
+        string $provider,
+        string $model,
+        #[\SensitiveParameter] string $key,
+        AiModerationSubmission $submission,
+    ): AssessmentResult {
         if (!in_array($provider, ['openai', 'anthropic', 'mistral'], true)
             || !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{0,119}$/D', $model)) {
             throw new UserFacingError('Choose valid moderation settings.');

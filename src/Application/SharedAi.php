@@ -19,8 +19,12 @@ final readonly class SharedAi implements SharedAiSettings
 {
     public const string SETTINGS_LOCK = 'ai-moderation-settings';
 
-    public function __construct(private PluginManager $plugins, private ProviderCredentials $shared, private PluginSecrets $legacy, private LockFactory $locks)
-    {
+    public function __construct(
+        private PluginManager $plugins,
+        private ProviderCredentials $shared,
+        private PluginSecrets $legacy,
+        private LockFactory $locks,
+    ) {
     }
 
     public function configuration(): SharedAiConfiguration

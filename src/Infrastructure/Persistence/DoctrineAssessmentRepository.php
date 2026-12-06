@@ -7,7 +7,9 @@ namespace Cms89\AiModeration\Infrastructure\Persistence;
 use Cms89\AiModeration\Domain\Assessment;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\Domain\AssessmentRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -49,6 +51,15 @@ final readonly class DoctrineAssessmentRepository implements AssessmentRepositor
     public function count(?string $state = null): int
     {
         return $this->em->getRepository(Assessment::class)->count(null === $state ? [] : ['state' => $state]);
+    }
+
+    public function countWaitingSince(\DateTimeImmutable $before): int
+    {
+        return (int) $this->em->createQueryBuilder()->select('COUNT(a.commentId)')->from(Assessment::class, 'a')
+            ->where('a.state IN (:states) AND a.updatedAt < :before')
+            ->setParameter('states', ['queued', 'checking'], ArrayParameterType::STRING)
+            ->setParameter('before', $before, Types::DATETIME_IMMUTABLE)
+            ->getQuery()->getSingleScalarResult();
     }
 
     public function counts(): array

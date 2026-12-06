@@ -19,6 +19,9 @@ interface AssessmentRepository
 
     public function count(?string $state = null): int;
 
+    /** Queued or in-progress checks last updated before $before. */
+    public function countWaitingSince(\DateTimeImmutable $before): int;
+
     /** @return array<string, int> */
     public function counts(): array;
 

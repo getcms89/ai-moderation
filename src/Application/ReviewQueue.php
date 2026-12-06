@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Application;
 
-use App\Blog\Contracts\CommentReviewAvailability;
+use App\Comments\Contracts\CommentReviewAvailability;
 use Cms89\AiModeration\Domain\AssessmentRepository;
 
 /** Active queues use the same public comment availability rules as admin indicators. */

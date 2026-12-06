@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\UI\Http;
 
-use App\Blog\Contracts\CommentModeration;
+use App\Comments\Contracts\CommentModeration;
 use App\Plugins\Contracts\PluginManager;
 use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\AssessmentPage;

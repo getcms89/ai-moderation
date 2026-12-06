@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Application;
 
-use App\Blog\Contracts\CommentModeration;
-use App\Blog\Contracts\CommentReviewActions;
-use App\Blog\Contracts\Event\CommentModerated;
-use App\Blog\Contracts\Event\CommentReviewConfirmed;
-use App\Blog\Contracts\Event\CommentSubmitted;
+use App\Comments\Contracts\CommentModeration;
+use App\Comments\Contracts\CommentReviewActions;
+use App\Comments\Contracts\Event\CommentModerated;
+use App\Comments\Contracts\Event\CommentReviewConfirmed;
+use App\Comments\Contracts\Event\CommentSubmitted;
 use App\Plugins\Contracts\PluginManager;
 use App\Plugins\Contracts\SharedAiSettings;
 use App\Plugins\Contracts\SharedAiSettingsChanged;

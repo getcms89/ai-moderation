@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Application;
 
-use App\Blog\Contracts\CommentModeration;
-use App\Blog\Contracts\CommentSnapshot;
+use App\Comments\Contracts\CommentModeration;
+use App\Comments\Contracts\CommentSnapshot;
 use App\Plugins\Contracts\PluginManager;
 use App\Plugins\Contracts\PluginView;
 use App\Plugins\Contracts\SharedAiConfiguration;

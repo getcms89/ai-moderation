@@ -1,6 +1,6 @@
 # AI comment moderation
 
-A CMS89 plugin API 1 Symfony bundle for comment classification using
+A CMS89 plugin API 2 Symfony bundle for comment classification using
 OpenAI, Anthropic or Mistral through Symfony AI.
 
 ## Configure

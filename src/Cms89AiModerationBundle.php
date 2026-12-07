@@ -18,7 +18,10 @@ final class Cms89AiModerationBundle extends AbstractBundle implements PluginBund
 
     public function prependExtension(ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
-        $container->prependExtensionConfig('doctrine', ['orm' => ['mappings' => ['Cms89AiModeration' => [
+        // Keyed by the bundle name: a host app with Doctrine's `auto_mapping: true` (the Symfony
+        // recipe default) then skips this bundle instead of mapping config/doctrine a second time
+        // under a `Cms89\...\Entity` namespace that does not exist.
+        $container->prependExtensionConfig('doctrine', ['orm' => ['mappings' => [$this->getName() => [
             'type' => 'xml', 'is_bundle' => false,
             'dir' => $this->getPath().'/config/doctrine',
             'prefix' => 'Cms89\\AiModeration\\Domain',

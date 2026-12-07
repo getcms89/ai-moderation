@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Application;
 
-use App\Comments\Contracts\CommentModeration;
-use App\Comments\Contracts\CommentSnapshot;
-use App\Plugins\Contracts\PluginManager;
-use App\Plugins\Contracts\PluginView;
-use App\Plugins\Contracts\SharedAiConfiguration;
-use App\Plugins\Contracts\SharedAiSettings;
-use App\Plugins\Contracts\SharedAiSettingsChanged;
 use Cms89\AiModeration\Domain\Assessment;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\Domain\AssessmentRepository;
+use Cms89\Cms\Comments\Contracts\CommentModeration;
+use Cms89\Cms\Comments\Contracts\CommentSnapshot;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Plugins\Contracts\PluginView;
+use Cms89\Cms\Plugins\Contracts\SharedAiConfiguration;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettings;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettingsChanged;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;

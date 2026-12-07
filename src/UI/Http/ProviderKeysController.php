@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\UI\Http;
 
-use App\Plugins\Contracts\AiAccountModels;
-use App\Plugins\Contracts\AiProviderSettingsType;
-use App\Plugins\Contracts\PluginConflict;
-use App\Plugins\Contracts\SharedAiConfiguration;
-use App\Plugins\Contracts\SharedAiSettings;
-use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\SaveModerationSettings;
 use Cms89\AiModeration\UI\Form\ConnectionTestType;
+use Cms89\Cms\Plugins\Contracts\AiAccountModels;
+use Cms89\Cms\Plugins\Contracts\AiProviderSettingsType;
+use Cms89\Cms\Plugins\Contracts\PluginConflict;
+use Cms89\Cms\Plugins\Contracts\SharedAiConfiguration;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettings;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;

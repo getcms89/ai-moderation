@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Application;
 
-use App\Comments\Contracts\CommentModeration;
-use App\Comments\Contracts\CommentReviewActions;
-use App\Comments\Contracts\Event\CommentModerated;
-use App\Comments\Contracts\Event\CommentReviewConfirmed;
-use App\Comments\Contracts\Event\CommentSubmitted;
-use App\Plugins\Contracts\PluginManager;
-use App\Plugins\Contracts\SharedAiSettings;
-use App\Plugins\Contracts\SharedAiSettingsChanged;
-use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Domain\Assessment;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\Domain\AssessmentRepository;
+use Cms89\Cms\Comments\Contracts\CommentModeration;
+use Cms89\Cms\Comments\Contracts\CommentReviewActions;
+use Cms89\Cms\Comments\Contracts\Event\CommentModerated;
+use Cms89\Cms\Comments\Contracts\Event\CommentReviewConfirmed;
+use Cms89\Cms\Comments\Contracts\Event\CommentSubmitted;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettings;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettingsChanged;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
 final readonly class ReviewComments

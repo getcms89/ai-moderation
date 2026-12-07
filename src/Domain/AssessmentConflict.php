@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Domain;
 
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Shared\Error\UserFacingError;
 
 final class AssessmentConflict extends UserFacingError
 {

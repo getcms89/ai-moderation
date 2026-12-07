@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Infrastructure\Http;
 
-use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\CheckComment;
 use Cms89\AiModeration\Application\CheckCommentDelivery;
 use Cms89\AiModeration\Application\CheckCommentHandler;
 use Cms89\AiModeration\Domain\AssessmentRepository;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;

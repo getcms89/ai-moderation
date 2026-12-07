@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\UI\Http;
 
-use App\Plugins\Contracts\PluginConflict;
-use App\Plugins\Contracts\PluginListContext;
-use App\Plugins\Contracts\PluginManager;
-use App\Plugins\Contracts\SharedAiSettings;
-use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\CommentClassifier;
 use Cms89\AiModeration\Application\SaveModerationSettings;
 use Cms89\AiModeration\UI\Form\ConnectionTestType;
 use Cms89\AiModeration\UI\Form\SettingsType;
+use Cms89\Cms\Plugins\Contracts\PluginConflict;
+use Cms89\Cms\Plugins\Contracts\PluginListContext;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettings;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormError;

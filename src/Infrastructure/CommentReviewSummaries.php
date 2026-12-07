@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Infrastructure;
 
-use App\Comments\Contracts\CommentReviewProvider;
-use App\Comments\Contracts\CommentReviewSummary;
 use Cms89\AiModeration\Domain\AssessmentRepository;
+use Cms89\Cms\Comments\Contracts\CommentReviewProvider;
+use Cms89\Cms\Comments\Contracts\CommentReviewSummary;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 

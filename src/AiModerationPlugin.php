@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration;
 
-use App\Plugins\Contracts\AiProviderSettingsType;
-use App\Plugins\Contracts\AiUsageDefinition;
-use App\Plugins\Contracts\AiUsageProvider;
-use App\Plugins\Contracts\PluginDefinition;
-use App\Plugins\Contracts\PluginProvider;
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Plugins\Contracts\AiProviderSettingsType;
+use Cms89\Cms\Plugins\Contracts\AiUsageDefinition;
+use Cms89\Cms\Plugins\Contracts\AiUsageProvider;
+use Cms89\Cms\Plugins\Contracts\PluginDefinition;
+use Cms89\Cms\Plugins\Contracts\PluginProvider;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('cms89.plugin')]
@@ -19,7 +19,7 @@ final class AiModerationPlugin implements PluginProvider, AiUsageProvider
     public function definition(): PluginDefinition
     {
         return new PluginDefinition(
-            id: 'ai-moderation', name: 'AI comment moderation', version: '2.0.0', apiVersion: 2,
+            id: 'ai-moderation', name: 'AI comment moderation', version: '2.0.0', apiVersion: 3,
             description: 'Review comments with OpenAI, Anthropic or Mistral and flag concerns for administrators.',
             settingsRoute: 'admin_ai_moderation',
         );

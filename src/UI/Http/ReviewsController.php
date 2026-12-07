@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\UI\Http;
 
-use App\Comments\Contracts\CommentModeration;
-use App\Plugins\Contracts\PluginManager;
-use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\AssessmentPage;
 use Cms89\AiModeration\Application\ReviewComments;
 use Cms89\AiModeration\Application\ReviewQueue;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\UI\Form\ReviewActionType;
+use Cms89\Cms\Comments\Contracts\CommentModeration;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;

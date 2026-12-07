@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Infrastructure\Admin;
 
-use App\Admin\Contracts\AttentionItem;
-use App\Admin\Contracts\AttentionProvider;
-use App\Plugins\Contracts\PluginManager;
 use Cms89\AiModeration\Domain\AssessmentRepository;
+use Cms89\Cms\Admin\Contracts\AttentionItem;
+use Cms89\Cms\Admin\Contracts\AttentionProvider;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 

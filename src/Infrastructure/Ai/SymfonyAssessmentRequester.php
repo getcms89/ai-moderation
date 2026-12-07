@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Infrastructure\Ai;
 
-use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\AssessmentResult;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\AI\Platform\Bridge\Anthropic\Factory as Anthropic;
 use Symfony\AI\Platform\Bridge\Mistral\Factory as Mistral;
 use Symfony\AI\Platform\Bridge\OpenAi\Factory as OpenAi;

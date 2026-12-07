@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Application;
 
-use App\Plugins\Contracts\AiProviderSettingsType;
-use App\Plugins\Contracts\PluginManager;
-use App\Plugins\Contracts\PluginMissing;
-use App\Plugins\Contracts\PluginSecrets;
-use App\Plugins\Contracts\SharedAiConfiguration;
-use App\Plugins\Contracts\SharedAiSettings;
-use App\Plugins\Contracts\SharedAiSettingsChanged;
+use Cms89\Cms\Plugins\Contracts\AiProviderSettingsType;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Plugins\Contracts\PluginMissing;
+use Cms89\Cms\Plugins\Contracts\PluginSecrets;
+use Cms89\Cms\Plugins\Contracts\SharedAiConfiguration;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettings;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettingsChanged;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Lock\LockFactory;
 

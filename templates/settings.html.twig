@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends '@cms/base.html.twig' %}
 {% block title %}AI comment moderation · CMS89{% endblock %}
 {% block body %}
 <div class="page-heading settings-heading"><div><h1>AI comment moderation</h1><p class="muted">Let your chosen AI provider flag comments for administrator review.</p></div><a class="button button-secondary" href="{{ path('admin_ai_moderation_reviews') }}">Review flagged comments</a></div>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Application;
 
-use App\Plugins\Contracts\AiModerationSubmission;
+use Cms89\Cms\Plugins\Contracts\AiModerationSubmission;
 
 interface SubmissionClassifier
 {

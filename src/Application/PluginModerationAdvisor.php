@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Application;
 
-use App\Plugins\Contracts\AiAccountModels;
-use App\Plugins\Contracts\AiModerationAdvice;
-use App\Plugins\Contracts\AiModerationAdvisor;
-use App\Plugins\Contracts\AiModerationSubmission;
-use App\Plugins\Contracts\SharedAiConfiguration;
-use App\Plugins\Contracts\SharedAiSettings;
+use Cms89\Cms\Plugins\Contracts\AiAccountModels;
+use Cms89\Cms\Plugins\Contracts\AiModerationAdvice;
+use Cms89\Cms\Plugins\Contracts\AiModerationAdvisor;
+use Cms89\Cms\Plugins\Contracts\AiModerationSubmission;
+use Cms89\Cms\Plugins\Contracts\SharedAiConfiguration;
+use Cms89\Cms\Plugins\Contracts\SharedAiSettings;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;

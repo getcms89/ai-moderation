@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Cms89\AiModeration\Infrastructure\Ai;
 
-use App\Plugins\Contracts\AiModerationSubmission;
-use App\Shared\Error\UserFacingError;
 use Cms89\AiModeration\Application\AssessmentResult;
 use Cms89\AiModeration\Application\SubmissionClassifier;
+use Cms89\Cms\Plugins\Contracts\AiModerationSubmission;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
 #[AsAlias(SubmissionClassifier::class)]

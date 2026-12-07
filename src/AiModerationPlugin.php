@@ -35,10 +35,15 @@ final class AiModerationPlugin implements PluginProvider, AiUsageProvider
         $defaults = [
             'provider' => 'openai', 'model' => 'gpt-4o-mini',
             'rules' => 'Flag spam, harassment, hate speech and threats. Respect constructive disagreement and relevant criticism.',
-            'action' => 'flag', 'processing' => 'background', 'keyRevision' => 0,
+            'action' => 'flag', 'processing' => 'request', 'keyRevision' => 0,
             'aiEnabled' => true, 'sharedConfigured' => false, 'supersededKeys' => [],
             'automaticCommentsReady' => null, 'sharedRevision' => 0,
         ];
+        // New sites check comments during the request, which needs no worker. Settings saved
+        // before the choice existed keep the background queue they were running on.
+        if ([] !== $settings && !array_key_exists('processing', $settings)) {
+            $defaults['processing'] = 'background';
+        }
         if (array_diff(array_keys($settings), array_keys($defaults))) {
             throw new UserFacingError('Choose valid AI moderation settings.');
         }

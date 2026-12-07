@@ -5,7 +5,7 @@ OpenAI, Anthropic or Mistral through Symfony AI.
 
 ## Configure
 
-Open **Extensions → AI settings → Configure shared AI** to choose the provider and
+Open **Extensions → AI settings → Change provider and keys** to choose the provider and
 model, manage API keys, and enable AI across the site. Then enable **AI comment
 moderation** in **Plugins** and open its settings to set the rules and processing
 mode. **Flagged comments** offers two actions.
@@ -43,14 +43,14 @@ models. The site is limited to 1,000 review attempts per hour.
 
 Choose **Run checks** in the plugin settings:
 
-- **In the background (worker)** is the default and preserves existing installations.
-  Comment submission returns promptly. A PHP worker processes the durable database
-  queue, with two automatic retries and a failed transport.
-- **During the request (no worker)** saves the comment first, then checks it before
-  sending the HTTP response. No worker or scheduled task is needed. Submission and
-  manual retry requests wait for the provider to respond or time out. Provider
-  failures remain visible in AI reviews and can be retried manually; there are no
-  automatic retries in this mode.
+- **During the request (no worker)** is the default for new sites. It saves the
+  comment first, then checks it before sending the HTTP response. No worker or
+  scheduled task is needed. Submission and manual retry requests wait for the
+  provider to respond or time out. Provider failures remain visible in AI reviews
+  and can be retried manually; there are no automatic retries in this mode.
+- **In the background (worker)** returns comment submission promptly. A PHP worker
+  processes the durable database queue, with two automatic retries and a failed
+  transport. Sites that saved their settings before this choice existed keep it.
 
 In request mode, an interrupted PHP request can leave an assessment queued or
 checking. Retry it in AI reviews. When changing modes, retry an existing assessment

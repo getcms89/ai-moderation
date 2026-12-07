@@ -5,10 +5,10 @@ OpenAI, Anthropic or Mistral through Symfony AI.
 
 ## Configure
 
-Open **Extensions → AI settings → Change provider and keys** to choose the provider and
-model, manage API keys, and enable AI across the site. Then enable **AI comment
-moderation** in **Plugins** and open its settings to set the rules and processing
-mode. **Flagged comments** offers two actions.
+Choose the provider and model, save the API key and turn on AI in **Extensions → AI
+settings**: CMS89 keeps them for every AI feature, and this plugin has no provider or
+key of its own. Then enable **AI comment moderation** in **Plugins** and open its
+settings to set the rules and processing mode. **Flagged comments** offers two actions.
 
 - **Keep current status and flag for review** (default): published comments remain
   visible, and pending comments remain hidden.
@@ -75,20 +75,16 @@ changes the configured publication policy or becomes an approval.
 
 ## Credential storage
 
-API keys use Symfony SodiumVault in the host's private
-var/plugin-secrets/<environment>/ai-moderation directory. Back up that directory
-separately from the database. Its directory/private-key modes are 0700/0600.
-Keys are masked, omitted from plugin settings and never returned to the browser.
-Upgrades can reuse an existing editorial-review key when no shared key for that
-provider is saved. Save the shared provider and model before automatic comment
-checks can use an inherited key. Replacing or removing a key in the shared
-settings retires that legacy key from use.
-Credential POSTs disable profiler recording; provider calls use a private,
-untraced HTTP client. OpenAI requests set store=false; this does not alter the
-provider's separate retention policies.
+API keys are saved in AI settings, in CMS89's encrypted vault at
+`var/ai-keys/<environment>`; see the administration guide. The plugin reads the
+key through `Cms89\Cms\Ai\Contracts\AiSettings` only when it calls the provider,
+and never stores or shows it. Provider calls use a private, untraced HTTP client.
+OpenAI requests set store=false; this does not alter the provider's separate
+retention policies.
 
-Disabling AI comment moderation stops new automatic comment checks. Pausing shared
-AI stops all server-side AI checks and invalidates their in-flight results.
+Disabling AI comment moderation stops new automatic comment checks. Turning AI off
+in AI settings, or changing its provider or model, stops all server-side AI checks
+and invalidates their in-flight results.
 Keys, settings, comments and assessments are preserved. Re-enable and explicitly
 retry skipped or failed checks as needed.
 

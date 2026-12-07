@@ -7,14 +7,14 @@ namespace Cms89\AiModeration\Application;
 use Cms89\AiModeration\Domain\Assessment;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\Domain\AssessmentRepository;
+use Cms89\Cms\Ai\Contracts\AiSettings;
+use Cms89\Cms\Ai\Contracts\AiSettingsChanged;
 use Cms89\Cms\Comments\Contracts\CommentModeration;
 use Cms89\Cms\Comments\Contracts\CommentReviewActions;
 use Cms89\Cms\Comments\Contracts\Event\CommentModerated;
 use Cms89\Cms\Comments\Contracts\Event\CommentReviewConfirmed;
 use Cms89\Cms\Comments\Contracts\Event\CommentSubmitted;
 use Cms89\Cms\Plugins\Contracts\PluginManager;
-use Cms89\Cms\Plugins\Contracts\SharedAiSettings;
-use Cms89\Cms\Plugins\Contracts\SharedAiSettingsChanged;
 use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
@@ -24,7 +24,7 @@ final readonly class ReviewComments
         private AssessmentRepository $assessments,
         private CommentModeration $comments,
         private PluginManager $plugins,
-        private SharedAiSettings $ai,
+        private AiSettings $ai,
         private CheckCommentDelivery $delivery,
         private CommentReviewActions $moderation,
     ) {
@@ -82,10 +82,7 @@ final readonly class ReviewComments
             if (!$manual) {
                 return;
             }
-            throw new UserFacingError('Turn on shared AI before requesting a check.');
-        }
-        if (!$manual && !$configuration->automaticCommentsReady) {
-            return;
+            throw new UserFacingError('Turn on AI in AI settings before requesting a check.');
         }
         $this->assessments->transactional(function () use ($comment, $plugin, $configuration, $expectedVersion, $manual): void {
             $assessment = $this->assessments->find($comment->id);
@@ -103,8 +100,8 @@ final readonly class ReviewComments
                 );
             }
             try {
-                $keyAvailable = '' !== ($this->ai->key($configuration->provider, $configuration) ?? '');
-            } catch (SharedAiSettingsChanged) {
+                $keyAvailable = '' !== ($this->ai->key($configuration) ?? '');
+            } catch (AiSettingsChanged) {
                 // A worker can retry after the credential update is fully committed.
                 $keyAvailable = true;
             } catch (\Throwable) {

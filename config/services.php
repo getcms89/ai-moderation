@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
-use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
-
 return static function (ContainerConfigurator $container): void {
     $services = $container->services()->defaults()->autowire()->autoconfigure()
         ->load('Cms89\\AiModeration\\', '../src/')
@@ -18,6 +16,4 @@ return static function (ContainerConfigurator $container): void {
     $services->set('cms89.ai_moderation.http_client', Symfony\Contracts\HttpClient\HttpClientInterface::class)
         ->factory([Symfony\Component\HttpClient\HttpClient::class, 'create'])
         ->args([['timeout' => 15, 'max_duration' => 25, 'max_redirects' => 0]]);
-    $container->services()->get(Cms89\AiModeration\Infrastructure\Security\ProtectCredentialRequests::class)
-        ->arg('$profiler', service('profiler')->nullOnInvalid());
 };

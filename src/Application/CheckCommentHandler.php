@@ -7,13 +7,13 @@ namespace Cms89\AiModeration\Application;
 use Cms89\AiModeration\Domain\Assessment;
 use Cms89\AiModeration\Domain\AssessmentConflict;
 use Cms89\AiModeration\Domain\AssessmentRepository;
+use Cms89\Cms\Ai\Contracts\AiConfiguration;
+use Cms89\Cms\Ai\Contracts\AiSettings;
+use Cms89\Cms\Ai\Contracts\AiSettingsChanged;
 use Cms89\Cms\Comments\Contracts\CommentModeration;
 use Cms89\Cms\Comments\Contracts\CommentSnapshot;
 use Cms89\Cms\Plugins\Contracts\PluginManager;
 use Cms89\Cms\Plugins\Contracts\PluginView;
-use Cms89\Cms\Plugins\Contracts\SharedAiConfiguration;
-use Cms89\Cms\Plugins\Contracts\SharedAiSettings;
-use Cms89\Cms\Plugins\Contracts\SharedAiSettingsChanged;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -26,7 +26,7 @@ final readonly class CheckCommentHandler
         private AssessmentRepository $assessments,
         private CommentModeration $comments,
         private PluginManager $plugins,
-        private SharedAiSettings $ai,
+        private AiSettings $ai,
         private CommentClassifier $classifier,
         private LockFactory $locks,
         #[Target('cms89_ai_checks.limiter')] private RateLimiterFactoryInterface $limiter,
@@ -47,14 +47,14 @@ final readonly class CheckCommentHandler
             $plugin = $this->plugins->get('ai-moderation');
             $comment = $this->comments->get($message->commentId);
             $configuration = $this->ai->configuration();
-            if (!$this->current($assessment, $plugin, $comment, $configuration, $message->manual)) {
+            if (!$this->current($assessment, $plugin, $comment, $configuration)) {
                 $this->skip($assessment);
 
                 return;
             }
             try {
-                $key = $this->ai->key($assessment->getProvider(), $configuration);
-            } catch (SharedAiSettingsChanged $error) {
+                $key = $this->ai->key($configuration);
+            } catch (AiSettingsChanged $error) {
                 throw $error;
             } catch (\Throwable) {
                 $key = null;
@@ -111,7 +111,7 @@ final readonly class CheckCommentHandler
                 }
                 $plugin = $this->plugins->get('ai-moderation');
                 $comment = $this->comments->get($message->commentId);
-                if (!$this->current($assessment, $plugin, $comment, $this->ai->configuration(), $message->manual)) {
+                if (!$this->current($assessment, $plugin, $comment, $this->ai->configuration())) {
                     $this->skip($assessment);
 
                     return;
@@ -139,12 +139,11 @@ final readonly class CheckCommentHandler
         Assessment $assessment,
         PluginView $plugin,
         ?CommentSnapshot $comment,
-        SharedAiConfiguration $configuration,
-        bool $manual,
+        AiConfiguration $configuration,
     ): bool {
-        return $plugin->enabled && $configuration->enabled && ($manual || $configuration->automaticCommentsReady)
+        return $plugin->enabled && $configuration->enabled
             && $plugin->version === $assessment->getPluginVersion()
-            && $configuration->version === $plugin->version && $configuration->provider === $assessment->getProvider()
+            && $configuration->provider === $assessment->getProvider()
             && $configuration->model === $assessment->getModel()
             && null !== $comment && $comment->version === $assessment->getCommentVersion()
             && !in_array($comment->status, ['spam', 'trash'], true)

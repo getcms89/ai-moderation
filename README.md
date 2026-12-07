@@ -115,3 +115,7 @@ The ReviewQueue service supplies both actionable list views and attention counts
 using CommentReviewAvailability rather than joining another module's private
 tables. Candidate IDs are streamed and checked in batches of 500; no complete
 comment documents or account details are loaded just to count them.
+
+## About this repository
+
+This plugin is part of [CMS89](https://github.com/Arvi89/cms89), free software under the GNU General Public License v3.0 or later. It is developed in the CMS89 monorepo, in `packages/ai-moderation`; this repository is a read-only copy for Composer, so send issues and pull requests to the monorepo.

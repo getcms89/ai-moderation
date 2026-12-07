@@ -118,4 +118,4 @@ comment documents or account details are loaded just to count them.
 
 ## About this repository
 
-This plugin is part of [CMS89](https://github.com/Arvi89/cms89), free software under the GNU General Public License v3.0 or later. It is developed in the CMS89 monorepo, in `packages/ai-moderation`; this repository is a read-only copy for Composer, so send issues and pull requests to the monorepo.
+This plugin is part of [CMS89](https://github.com/getcms89/cms89), free software under the GNU General Public License v3.0 or later. It is developed in the CMS89 monorepo, in `packages/ai-moderation`; this repository is a read-only copy for Composer, so send issues and pull requests to the monorepo.

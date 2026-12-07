@@ -3,10 +3,10 @@
     "description": "Optional background AI comment moderation for CMS89.",
     "type": "symfony-bundle",
     "license": "GPL-3.0-or-later",
-    "homepage": "https://github.com/Arvi89/cms89",
+    "homepage": "https://github.com/getcms89/cms89",
     "support": {
-        "issues": "https://github.com/Arvi89/cms89/issues",
-        "source": "https://github.com/Arvi89/cms89/tree/main/packages/ai-moderation"
+        "issues": "https://github.com/getcms89/cms89/issues",
+        "source": "https://github.com/getcms89/cms89/tree/main/packages/ai-moderation"
     },
     "require": {
         "cms89/plugin-api": "^3.0",
